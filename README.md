@@ -1,4 +1,3 @@
-```markdown
 # Study Assistant - RAG Project
 
 A powerful PDF-based Retrieval-Augmented Generation (RAG) assistant using LangChain, FAISS, and Google Gemini.
@@ -77,9 +76,20 @@ study-assistant/
 
 **You're all set!** 🎉
 
-Just follow the steps above and the project should run smoothly for anyone.
+Follow the setup steps above. A valid provider API key and compatible dependencies are required; successful execution depends on your local environment.
 
 ---
 
-pip install langchain-groq
+## Optional provider dependency
 
+If your configuration uses Groq, install its LangChain integration:
+
+```powershell
+pip install langchain-groq
+```
+
+## Security notes
+
+- Keep API keys in a local `.env` file and never commit real credentials.
+- Use only documents you have permission to process; review provider data-handling policies before uploading sensitive material.
+- Treat generated answers as study assistance, not verified facts.
