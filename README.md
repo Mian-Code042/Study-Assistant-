@@ -1,85 +1,88 @@
-```markdown
-# Study Assistant - RAG Project
+# Study Assistant (StudyMind AI)
 
-A powerful PDF-based Retrieval-Augmented Generation (RAG) assistant using LangChain, FAISS, and Google Gemini.
+A local learning prototype for document-based retrieval-augmented generation (RAG). Upload a PDF, ask questions about it, generate multiple-choice questions and flashcards, and review interaction history.
 
----
+## Architecture
 
-## How to Run (Super Easy)
+- **FastAPI** provides the document and study endpoints.
+- **Streamlit** supplies the interactive interface and calls the local API.
+- **LangChain**, Hugging Face sentence embeddings and FAISS retrieve relevant PDF passages.
+- **Groq** provides the LLM used by the current `rag.py`.
+- The project also includes a database module for document and interaction history.
 
-### Step 1: Clone or Download the Project
-Download or extract the project folder.
+## Getting started
 
-### Step 2: Create Virtual Environment
+Clone this repository and open a terminal in its directory.
 
-Open **PowerShell** in the project folder and run:
-
-```powershell
+```bash
 python -m venv venv
 ```
 
-### Step 3: Activate the Environment
+Activate the environment:
 
-```powershell
-.\venv\Scripts\Activate.ps1
+- Windows PowerShell: `.\venv\Scripts\Activate.ps1`
+- macOS/Linux: `source venv/bin/activate`
+
+Install dependencies. The current code imports `langchain_groq`, while the existing requirements file still lists an older Google integration, so install the Groq package explicitly.
+
+```bash
+python -m pip install -r requirements.txt
+python -m pip install langchain-groq requests
 ```
 
-> **If activation fails**, run this command first:
-> ```powershell
-> Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
-> ```
+Create a local `.env` file:
 
-### Step 4: Install All Dependencies
-
-```powershell
-pip install -r requirements.txt
+```dotenv
+GROQ_API_KEY=your_groq_api_key_here
 ```
 
-### Step 5: Add Your Gemini API Key
+Use your own provider credentials and review the provider's usage limits before making requests. Never commit your `.env` file. The first run may download the embedding model.
 
-1. Create a new file named `.env` in the root folder.
-2. Add the following line:
+### Start both services
 
-```env
-GEMINI_API_KEY=your_gemini_api_key_here
+In terminal 1 (with the virtual environment activated):
+
+```bash
+uvicorn main:app --reload
 ```
 
-### Step 6: Run the Application
+In terminal 2 (activate the same environment first):
 
-- **Using FastAPI** (Recommended):
-  ```powershell
-  uvicorn main:app --reload
-  ```
-
-- **Using Streamlit**:
-  ```powershell
-  streamlit run app.py
-  ```
-
----
-
-## Project Structure
-
-```
-study-assistant/
-├── venv/                  # Virtual environment (auto-created)
-├── requirements.txt
-├── .env                   # (Create this)
-├── rag.py                 # RAG logic
-├── main.py                # FastAPI backend
-├── app.py                 # Streamlit version (optional)
-├── vectorstore/           # Saved FAISS index (auto-created)
-├── setup.bat              # Optional one-click setup
-└── README.md
+```bash
+streamlit run app.py
 ```
 
----
+Open the Streamlit URL shown in the terminal. FastAPI's interactive API documentation is available at http://localhost:8000/docs.
 
-**You're all set!** 🎉
+## API overview
 
-Just follow the steps above and the project should run smoothly for anyone.
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| POST | `/upload` | Upload and index a PDF |
+| POST | `/ask` | Ask a question about the document |
+| POST | `/mcqs` | Generate multiple-choice questions |
+| POST | `/flashcards` | Generate flashcards |
+| GET | `/history` | Retrieve stored interactions |
 
----
+## Manual smoke test
 
-pip install langchain-groq
+1. Run both services as described above.
+2. Upload a small, non-sensitive PDF in the UI.
+3. Ask a question that the PDF answers, then try one outside its scope.
+4. Try the MCQ and flashcard features and review history.
+5. Check the API and Streamlit logs for errors.
 
+These are manual testing steps, not a claim that an automated suite has passed.
+
+## Status and limitations
+
+This repository is a local educational prototype, not a production multi-user service. Keep it on localhost; do not expose it publicly or use confidential documents. Retrieved text may be sent to the configured LLM provider. Before any public deployment, implement file validation, per-user isolation, access control, safe index persistence, error handling and automated tests. The model API and dependencies may change; confirm compatibility when installing.
+
+## Project layout
+
+- `main.py` — API server
+- `app.py` — Streamlit frontend
+- `rag.py` — document retrieval and generation
+- `database.py` — persistence
+- `requirements.txt` — dependency list
+- `uploads/` and `vectorstore/` — local generated artifacts; ignored by Git
